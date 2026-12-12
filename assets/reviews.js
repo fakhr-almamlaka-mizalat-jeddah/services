@@ -29,19 +29,21 @@ function saveMyReviewId(id){
   }
 }
 
+/* اختيار النجوم: تفويض أحداث عام — يعمل دائماً حتى لو تأخّر استدعاء initReviews */
+function setStars(v){
+  currentRating = v;
+  document.querySelectorAll('#starInput span').forEach(function(s){
+    s.classList.toggle('active', parseInt(s.dataset.v, 10) <= currentRating);
+  });
+}
+document.addEventListener('click', function(e){
+  var el = e.target.closest ? e.target.closest('#starInput span') : null;
+  if(el) setStars(parseInt(el.dataset.v, 10));
+});
+
 function initReviews(key, seed){
   reviewsAdminMode = !!getAdminToken();
   loadReviews(key);
-
-  var starEls = document.querySelectorAll('#starInput span');
-  starEls.forEach(function(el){
-    el.addEventListener('click', function(){
-      currentRating = parseInt(el.dataset.v, 10);
-      starEls.forEach(function(s){
-        s.classList.toggle('active', parseInt(s.dataset.v, 10) <= currentRating);
-      });
-    });
-  });
 }
 
 function loadReviews(key){
@@ -140,69 +142,91 @@ function prepareEditReview(id, rating, name, text){
   document.getElementById('starInput').scrollIntoView({ behavior: 'smooth' });
 }
 
+/* ---------- إرسال التقييم (مع تشخيص واضح لسبب أي فشل) ---------- */
+function postReview(payload, asPlain){
+  return fetch(API_BASE + '/api/reviews', {
+    method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store',
+    headers: { 'Content-Type': asPlain ? 'text/plain;charset=UTF-8' : 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+function readBody(res){
+  return res.text().then(function(txt){
+    var d = null; try{ d = txt ? JSON.parse(txt) : null; }catch(e){}
+    return { ok: res.ok, status: res.status, data: d, raw: txt };
+  });
+}
+function explainReviewError(r){
+  var m = r.data && (r.data.message || r.data.error);
+  if(m) return String(m);
+  if(r.status === 400 || r.status === 422) return 'البيانات غير مقبولة — تأكد من اختيار النجوم وكتابة تعليق مناسب.';
+  if(r.status === 403) return 'رفض الخادم الطلب (403) — راجع إعدادات CORS أو جدار الحماية في Cloudflare.';
+  if(r.status === 404) return 'مسار التقييمات غير موجود في الخادم (404).';
+  if(r.status === 405) return 'الخادم لا يقبل هذا النوع من الطلبات (405).';
+  if(r.status === 413) return 'التعليق طويل جداً.';
+  if(r.status === 429) return 'محاولات كثيرة — انتظر قليلاً ثم أعد المحاولة.';
+  if(r.status >= 500) return 'خطأ مؤقت في الخادم (' + r.status + ') — حاول بعد قليل.';
+  return 'تعذر النشر (خطأ ' + r.status + ').';
+}
+
 function submitReview(key){
   var note = document.getElementById('reviewNote');
   var textEl = document.getElementById('reviewText');
   var nameEl = document.getElementById('reviewName');
   var submitBtn = document.querySelector('.review-form button');
+  if(!note || !textEl || !nameEl) return;
+
+  function say(color, msg){ note.style.color = color; note.textContent = msg; }
 
   var text = textEl.value.trim();
   var name = nameEl.value.trim();
 
-  if(currentRating === 0){ note.style.color='#b04a3a'; note.textContent = 'الرجاء اختيار عدد النجوم أولاً.'; return; }
-  if(name.length > 40){ note.style.color='#b04a3a'; note.textContent = 'الاسم طويل جداً (40 حرفاً كحد أقصى).'; return; }
-  if(text.length < 3){ note.style.color='#b04a3a'; note.textContent = 'الرجاء كتابة تعليق أوضح.'; return; }
+  if(currentRating === 0){ say('#b04a3a', 'الرجاء اختيار عدد النجوم أولاً.'); return; }
+  if(name.length > 40){ say('#b04a3a', 'الاسم طويل جداً (40 حرفاً كحد أقصى).'); return; }
+  if(text.length < 3){ say('#b04a3a', 'الرجاء كتابة تعليق أوضح.'); return; }
 
-  note.style.color = '';
-  note.textContent = 'جارٍ الحفظ...';
+  say('', 'جارٍ الحفظ...');
+  if(submitBtn) submitBtn.disabled = true;
 
-  // إذا كان تعديل نقوم بالحذف القديم وإرسال الجديد للحفاظ على أمان البيانات في الـ Worker
   var isEdit = !!editingReviewId;
   var targetId = editingReviewId;
+  var payload = { rating: currentRating, name: name || 'زائر', text: text };
 
-  fetch(API_BASE + '/api/reviews', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ rating: currentRating, name: name || 'زائر', text: text })
-  })
-  .then(function(res){
-    return res.json().then(function(data){ return { ok: res.ok, status: res.status, data: data }; });
-  })
-  .then(function(result){
+  function done(){ if(submitBtn) submitBtn.disabled = false; }
+
+  function onResult(result){
+    done();
     if(!result.ok){
-      note.style.color = '#b04a3a';
-      note.textContent = (result.data && result.data.message) || 'تعذر النشر (خطأ ' + result.status + ').';
+      console.warn('submitReview: HTTP ' + result.status, result.raw);
+      say('#b04a3a', explainReviewError(result));
       return;
     }
-
-    // إذا كان تعديل، نحذف القديم بعد نجاح إضافة التعديل
     if(isEdit && targetId){
-      fetch(API_BASE + '/api/reviews/' + encodeURIComponent(targetId), {
-        method: 'DELETE',
-        headers: authHeaders()
-      }).catch(function(){});
+      fetch(API_BASE + '/api/reviews/' + encodeURIComponent(targetId), { method: 'DELETE', headers: authHeaders() }).catch(function(){});
     }
-
-    saveMyReviewId(result.data.id);
+    if(result.data && result.data.id) saveMyReviewId(result.data.id);
     editingReviewId = null;
-
-    textEl.value = '';
-    nameEl.value = '';
-    currentRating = 0;
+    textEl.value = ''; nameEl.value = '';
+    setStars(0);
     if(submitBtn) submitBtn.textContent = 'نشر التقييم';
-    
-    document.querySelectorAll('#starInput span').forEach(function(s){ s.classList.remove('active'); });
-    note.style.color = '#3a7d44';
-    note.textContent = isEdit ? 'تم تحديث تقييمك بنجاح!' : 'شكراً لك! تم نشر تقييمك للجميع.';
-    
+    say('#3a7d44', isEdit ? 'تم تحديث تقييمك بنجاح!' : 'شكراً لك! تم نشر تقييمك للجميع.');
     setTimeout(function(){ note.textContent = ''; note.style.color = ''; }, 3500);
     loadReviews(key);
-  })
-  .catch(function(err){
-    note.style.color = '#b04a3a';
-    note.textContent = 'تعذر الحفظ: مشكلة اتصال. حاول لاحقاً.';
-    console.warn('submitReview error:', err);
-  });
+  }
+
+  postReview(payload, false)
+    .then(readBody)
+    .then(onResult)
+    .catch(function(err){
+      /* فشل شبكة/CORS: نعيد المحاولة مرة بطلب بسيط (بدون preflight) */
+      console.warn('submitReview: retry as simple request', err);
+      return postReview(payload, true).then(readBody).then(onResult);
+    })
+    .catch(function(err){
+      done();
+      console.error('submitReview failed:', err);
+      say('#b04a3a', 'تعذر الوصول إلى خادم التقييمات — تحقق من الاتصال، وإن استمر الخطأ فتأكد أن الـ Worker يعمل ويسمح بنطاق الموقع (CORS).');
+    });
 }
 
 function deleteReview(id, key){
