@@ -502,9 +502,13 @@ function shareWebsite(e){
 /* ===== احتياط: إن لم تُرفع نسخة مصغّرة، تُحمَّل الصورة الأصلية بدلاً منها ===== */
 document.addEventListener('error', function(e){
   var t = e.target;
-  if(t && t.tagName === 'IMG' && t.hasAttribute('srcset') && !t.__fb){
-    t.__fb = 1; var src = t.getAttribute('src');
-    t.removeAttribute('srcset'); t.removeAttribute('sizes'); t.src = ''; t.src = src;
+  if(t && t.tagName === 'IMG' && !t.__fb){
+    var src = t.getAttribute('src') || '';
+    if(t.hasAttribute('srcset')){
+      t.__fb = 1; t.removeAttribute('srcset'); t.removeAttribute('sizes'); t.src = ''; t.src = src;
+    } else if(/-(560|828|800|200)\.webp/.test(src)){
+      t.__fb = 1; t.src = src.replace(/-(560|828|800|200)(\.webp)/, '$2');   // الأصلية بدل المصغّرة
+    }
   }
 }, true);
 
