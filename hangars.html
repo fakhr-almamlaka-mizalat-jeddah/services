@@ -460,16 +460,6 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   </div>
 </section>
 
-<section class="ads-board-section" id="adsBoardSection">
-  <div class="wrap">
-    <div class="section-head center">
-      <span class="eyebrow" style="color:var(--brass-light)">عروض وباقات</span>
-      <h2>أحدث إعلاناتنا وباقاتنا</h2>
-    </div>
-    <div class="ads-board-grid" id="adsBoardList"></div>
-  </div>
-</section>
-
 <div class="lightbox" id="lightbox" onclick="closeLightbox(event)" role="dialog" aria-modal="true" aria-label="عارض الصور">
   <button class="lightbox-close" aria-label="إغلاق">×</button>
   <button class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="الصورة السابقة" onclick="lightboxStep(event,-1)" type="button">&#10095;</button>
@@ -571,7 +561,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 </div>
 <script data-cfasync="false" src="assets/core.js"></script>
 <script data-cfasync="false" src="assets/reviews.js"></script>
-<script data-cfasync="false" src="assets/ads-board.js"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d8415be4153543bba5a84a953bda4062"}'></script><!-- End Cloudflare Web Analytics -->
+<script data-cfasync="false" defer src="/assets/assistant.js"></script>
 </body>
 </html>
