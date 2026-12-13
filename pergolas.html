@@ -524,16 +524,6 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   </div>
 </section>
 
-<section class="ads-board-section" id="adsBoardSection">
-  <div class="wrap">
-    <div class="section-head center">
-      <span class="eyebrow" style="color:var(--brass-light)">عروض وباقات</span>
-      <h2>أحدث إعلاناتنا وباقاتنا</h2>
-    </div>
-    <div class="ads-board-grid" id="adsBoardList"></div>
-  </div>
-</section>
-
 <div class="lightbox" id="lightbox" onclick="closeLightbox(event)" role="dialog" aria-modal="true" aria-label="عارض الصور">
   <button class="lightbox-close" aria-label="إغلاق">×</button>
   <button class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="الصورة السابقة" onclick="lightboxStep(event,-1)" type="button">&#10095;</button>
@@ -627,7 +617,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 
 <div class="fab-stack">
   <a class="fab fab-call" href="tel:00966553511013" aria-label="اتصال مباشر">
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M6.6 10.8c1.4 2.7 3.5 4.9 6.2 6.2l2-2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M6.6 10.8c1.4 2.7 3.5 4.9 6.2 6.2l2-2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1v3.6c0 .6-.4 1-1 1C10.8 21 3 13.2 3 3.6c0-.6.4-1 1-1h3.6c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1l-2 2Z"/></svg>
   </a>
   <a class="fab fab-wa" href="https://wa.me/966553511013?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%A4%D8%B3%D8%B3%D8%A9%20%D9%81%D8%AE%D8%B1%20%D8%A7%D9%84%D9%85%D9%85%D9%84%D9%83%D8%A9%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%AE%D8%AF%D9%85%D8%A7%D8%AA%D9%83%D9%85" target="_blank" rel="noopener" aria-label="تواصل عبر واتساب">
     <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.2-1.4c1.4.8 3 1.2 4.8 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2Zm0 18c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3.1.8.8-3-.2-.3A7.9 7.9 0 0 1 4 12c0-4.4 3.6-8 8-8s8 3.6 8 8-3.6 8-8 8Zm4.4-5.9c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.5-.5-1-1.1-1.4-1.8-.1-.2 0-.4.1-.5l.4-.5c.1-.2.2-.3.2-.5.1-.2 0-.4 0-.5-.1-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.3 0 1.4 1 2.7 1.1 2.9.1.2 2 3 4.8 4.3.7.3 1.2.4 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1-.1-.1-.2-.2-.4-.3Z"/></svg>
@@ -635,7 +625,8 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 </div>
 <script data-cfasync="false" src="assets/core.js"></script>
 <script data-cfasync="false" src="assets/reviews.js"></script>
-<script data-cfasync="false" src="assets/ads-board.js"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d8415be4153543bba5a84a953bda4062"}'></script><!-- End Cloudflare Web Analytics -->
+<script data-cfasync="false" defer src="/assets/assistant.js"></script>
 </body>
 </html>
+    
